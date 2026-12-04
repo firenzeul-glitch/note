@@ -3,7 +3,7 @@
 用法：python3 build.py   → 產生 docs/（GitHub Pages 從 docs/ 發布）
 內容來源：content/reading/*.md（照 Ling 的心得格式）
 """
-import html, re, shutil
+import hashlib, html, re, shutil
 from pathlib import Path
 import markdown
 
@@ -22,6 +22,7 @@ GRADS = ["#EEE6F8 0%, #E6F0FA 55%, #FBF1D9 100%", "#E6F0FA 0%, #FBF1D9 55%, #F8D
          "#FBF1D9 0%, #EEE6F8 100%", "#F8D4A8 0%, #FBF1D9 50%, #E6F0FA 100%"]
 md = lambda s: markdown.markdown(s.strip(), extensions=["sane_lists"])
 esc = html.escape
+CSSV = hashlib.md5((ROOT / "assets/style.css").read_bytes()).hexdigest()[:8]
 
 
 def parse(path):
@@ -57,7 +58,7 @@ def page(title, body, depth, active=""):
 <title>{esc(title)}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap">
-<link rel="stylesheet" href="{up}assets/style.css"></head><body><div class="wrap">
+<link rel="stylesheet" href="{up}assets/style.css?v={CSSV}"></head><body><div class="wrap">
 <header class="top"><a class="logo" href="{up}">{SITE}</a><nav aria-label="網站">{nav}{cards}</nav></header>
 {body}
 <footer class="foot"><span>{SITE}</span><span>更多區塊・準備中</span></footer>
