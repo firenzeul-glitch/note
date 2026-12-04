@@ -40,7 +40,7 @@ h1,h2{font-family:var(--serif);margin:0}
 .cb .muted{font-size:13px}
 .meta{font-size:12px;color:var(--sub);letter-spacing:.05em}
 /* reading list */
-.banner{height:150px;border-radius:24px;background:linear-gradient(180deg,#D8C9EE 0%,#CFE2F6 38%,#FBF1D9 72%,#F5A04A 100%)}
+.banner{height:150px;border-radius:24px;background:#FBF8F3 url(img/hero.jpg) center 27%/cover no-repeat}
 .cols{display:flex;flex-wrap:wrap;gap:32px 48px;align-items:flex-start}
 .side{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:18px}
 .cols>.grid,.art{flex:999 1 560px;min-width:0}
