@@ -11,7 +11,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
 SITE = "LING'S NOTES"
 NAV = [("閱讀", "reading/"), ("文章", "essays/"), ("關於", "about/")]
-CARDS_URL = "https://claude.ai/artifact/JhzyVHa95nbhhc1vqJxAcs"  # 私人區（只有 Ling 能開）
+CARDS_URL = ""  # 公開站不連到私人區（Ling 決定）
 TAGLINE = "帶著過往的一切，<br>走向你的下一個旅途"
 INTRO = "這裡放我讀過的書、劃下的線，和慢慢長出來的想法。"
 
