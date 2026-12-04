@@ -75,9 +75,9 @@ h1,h2{font-family:var(--serif);margin:0}
 .changed{padding:22px;border-radius:22px;background:linear-gradient(160deg,#EEE6F8 0%,#E6F0FA 100%);display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.9}
 .changed h2{font-size:20px}.changed p{margin:0}
 .rule{height:3px;border-radius:2px;background:linear-gradient(90deg,#D8C9EE,#CFE2F6,#FBF1D9,#F5A04A)}
-.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
-.note{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.75}
-.note>b{font-size:14px;color:var(--accent)}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.note{padding:18px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.85}
+.note>b{font-size:16px;color:var(--accent)}
 .note p,.note ul,.note ol{margin:0}.note ul,.note ol{padding-left:18px}
 .q{margin:0;padding:14px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-family:var(--serif);font-size:15px;line-height:1.8}
 @media (max-width:600px){.wrap{gap:28px}.one p{font-size:19px}}
