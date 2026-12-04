@@ -141,6 +141,51 @@ def book_page(b, books):
     return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
 
 
+def parse_essay(path):
+    text = path.read_text(encoding="utf-8")
+    title = re.match(r"#\s*(.+)", text).group(1).strip()
+    meta = dict(re.findall(r"^-\s*\*\*(.+?)\*\*：(.+)$", text.split("\n\n", 1)[0], flags=re.M))
+    body = text.split("\n\n", 1)[1]
+    body, _, extra = body.partition("\n## 補充影片")
+    return dict(slug=path.stem, title=title, date=meta.get("日期", ""), summary=meta.get("摘要", ""),
+                books=[x.strip() for x in re.split(r"[、,]", meta.get("串起的書", "")) if x.strip()],
+                body=body.strip(), videos=re.findall(r"^-\s*(.+?)：(https?://\S+)", extra, flags=re.M))
+
+
+def essay_body(raw):
+    out = []
+    for para in re.split(r"\n\s*\n", raw):
+        m = re.match(r">\s*(K-\d{3})\s+(.+)", para.strip())
+        if m:
+            out.append(f'<div class="kcard"><span class="meta">{m.group(1)}・想法卡・{LOCK} 登入後可看</span>'
+                       f'<b>{esc(m.group(2))}</b></div>')
+        else:
+            out.append(md(para))
+    return "".join(out)
+
+
+def essay_page(e, books):
+    up = "../../"
+    chips = []
+    for x in e["books"]:
+        b = books.get(x)
+        chips.append(f'<a class="chip" href="{up}reading/{x}/">{x} {esc(b["title"])}</a>' if b
+                     else f'<span class="chip">{esc(x)}</span>')
+    vids = "".join(f'<a class="chip" href="{u}" target="_blank" rel="noopener">{esc(n)} ↗</a>' for n, u in e["videos"])
+    side = (f'<div class="side"><h2 class="sh">這篇串起的書</h2><div class="chips">{"".join(chips)}</div>'
+            + (f'<h2 class="sh">補充影片</h2><div class="chips">{vids}</div>' if vids else "") + "</div>")
+    body = f"""<section class="head"><a class="muted small" href="{up}essays/">← 文章</a>
+<span class="meta">ESSAY・{esc(e["date"])}</span><h1>{esc(e["title"])}</h1></section>
+<div class="cols"><article class="art prose essay">{essay_body(e["body"])}</article>{side}</div>"""
+    return page(f"{e['title']}｜{SITE}", body, 2, "文章")
+
+
+def essay_card(e, up):
+    n = len(e["books"])
+    return (f'<a class="ecard" href="{up}essays/{e["slug"]}/"><span class="meta">{esc(e["date"])}・串起 {n} 本書</span>'
+            f'<b>{esc(e["title"])}</b><p>{esc(e["summary"])}</p></a>')
+
+
 def build():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -172,15 +217,22 @@ document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.da
     hero_img = (ROOT / "assets/img/hero.jpg").exists()
     hero = ('<img class="hero" src="assets/img/hero.jpg" alt="桌上的書、筆、花與咖啡的水彩插圖">' if hero_img
             else '<div class="hero heroph" aria-hidden="true"></div>')
+    essays = sorted(map(parse_essay, (ROOT / "content/essays").glob("*.md")), key=lambda e: e["date"], reverse=True)
+    for e in essays:
+        write(f"essays/{e['slug']}", essay_page(e, books))
     latest = "".join(card(b, "", i) for i, b in enumerate(order[:3]))
+    latest_e = (f'<section class="block"><div class="h2row"><h2>最新文章</h2><a class="muted small" href="essays/">全部 →</a></div>'
+                f'{essay_card(essays[0], "")}</section>') if essays else ""
     write("", page(SITE, f"""<section class="intro"><div class="introtext">
 <span class="kicker">READ · THINK · WRITE</span><h1>{TAGLINE}</h1><p class="muted">{INTRO}</p>
 <div class="btns"><a class="btn pearl" href="reading/">看閱讀心得</a><a class="btn" href="essays/">看文章</a></div></div>{hero}</section>
 <section class="block"><div class="h2row"><h2>最新閱讀</h2><a class="muted small" href="reading/">全部 →</a></div>
-<div class="grid">{latest}</div></section>""", 0))
+<div class="grid">{latest}</div></section>{latest_e}""", 0))
 
+    elist = "".join(essay_card(e, "../") for e in essays) or '<p class="muted">第一篇文章準備中。</p>'
     write("essays", page(f"文章｜{SITE}", '<section class="head"><h1 class="big">文章</h1>'
-                         '<p class="muted">第一篇文章準備中。</p></section>', 1, "文章"))
+                         '<p class="muted">把幾本書串在一起，寫成自己的話。</p></section>'
+                         f'<div class="elist">{elist}</div>', 1, "文章"))
     write("about", page(f"關於｜{SITE}", '<section class="head"><h1 class="big">關於</h1>'
                         '<p class="muted">自我介紹準備中。</p></section>', 1, "關於"))
     print(f"built {len(order)} books → docs/")
