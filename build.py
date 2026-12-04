@@ -163,7 +163,7 @@ def parse_essay(path):
 def essay_body(paras):
     out = []
     for para in paras:
-        k = re.match(r">\s*(K-\d{3})\s+(.+)", para)
+        k = re.match(r">\s*(K-?\d{3})\s+(.+)", para)
         if k:
             out.append(f'<div class="kcard"><span class="meta">{k.group(1)}・想法卡・{LOCK} 登入後可看</span>'
                        f'<b>{esc(k.group(2))}</b></div>')
@@ -194,7 +194,7 @@ def essay_page(e, books):
 
 
 def essay_card(e, up):
-    ncards = sum(1 for p in e["paras"] if re.match(r">\s*K-\d{3}", p))
+    ncards = sum(1 for p in e["paras"] if re.match(r">\s*K-?\d{3}", p))
     tags = f'<span class="tag">{len(e["books"])} 本書</span>' if e["books"] else ""
     if ncards:
         tags += f'<span class="tag">{ncards} 張想法卡 {LOCK}</span>'
