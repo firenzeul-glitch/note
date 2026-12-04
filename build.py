@@ -94,6 +94,14 @@ def notes_html(raw):
     return label, body
 
 
+def video(url, label):
+    m = re.search(r"(?:v=|youtu\.be/)([\w-]{11})", url)
+    img = (f'<img src="https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg" alt="" loading="lazy">'
+           if m else "")
+    return (f'<a class="vthumb" href="{url}" target="_blank" rel="noopener"><span class="vimg">{img}'
+            f'<span class="vplay" aria-hidden="true">▶</span></span><span class="vlab">{esc(label)} ↗</span></a>')
+
+
 def related(raw, books, up):
     out = []
     for item in re.findall(r"^-\s*(.+)$", raw, flags=re.M):
@@ -103,10 +111,17 @@ def related(raw, books, up):
             out.append(f'<a class="chip" href="{up}reading/{m.group(1)}/">{esc(item)}</a>')
         elif url:
             lab = item[:url.start()].strip(" ：:") or "連結"
-            out.append(f'<a class="chip" href="{url.group(0)}" target="_blank" rel="noopener">{esc(lab)} ↗</a>')
+            out.append(video(url.group(0), lab))
         else:
             out.append(f'<span class="chip">{esc(item)}</span>')
     return out
+
+
+def rel_html(rel):
+    chips = [r for r in rel if not r.startswith('<a class="vthumb"')]
+    vids = [r for r in rel if r.startswith('<a class="vthumb"')]
+    return ((f'<div class="chips"><span class="muted">相關</span>{"".join(chips)}</div>' if chips else "")
+            + (f'<div class="vgrid">{"".join(vids)}</div>' if vids else ""))
 
 
 def book_page(b, books):
@@ -137,7 +152,7 @@ def book_page(b, books):
 <span class="meta">{b["id"]} · {esc(info.get("類型", ""))}</span><h1>{esc(b["title"])}</h1>
 {f'<p class="muted">{esc(b["sub"])}</p>' if b["sub"] else ""}</section>
 <div class="cols"><aside class="side"><div class="cvbig" style="background:linear-gradient(135deg,{GRADS[0]})">{cover(b, up, 184)}</div>
-<dl class="info">{rows}</dl>{f'<div class="chips"><span class="muted">相關</span>{"".join(rel)}</div>' if rel else ""}</aside>
+<dl class="info">{rows}</dl>{rel_html(rel)}</aside>
 <article class="art">{"".join(art)}</article></div>"""
     return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
 
@@ -183,9 +198,9 @@ def essay_page(e, books):
         b = books.get(x)
         chips.append(f'<a class="chip" href="{up}reading/{x}/">{x} {esc(b["title"])}</a>' if b
                      else f'<span class="chip">{esc(x)}</span>')
-    vids = "".join(f'<a class="vlink" href="{u}" target="_blank" rel="noopener">{esc(n)} ↗</a>' for n, u in e["videos"])
+    vids = "".join(video(u, n) for n, u in e["videos"])
     side = (f'<aside class="eside"><div class="sgroup"><b>這篇串起的書</b><div class="chips">{"".join(chips)}</div></div>'
-            + (f'<div class="sgroup"><b>{esc(e["vtitle"])}</b>{vids}</div>' if vids else "") + "</aside>")
+            + (f'<div class="sgroup"><b>{esc(e["vtitle"])}</b><div class="vgrid">{vids}</div></div>' if vids else "") + "</aside>")
     lead = f'<p class="lead">{esc(e["lead"])}</p>' if e["lead"] else ""
     body = f"""<section class="ehead"><div class="ebar" aria-hidden="true"></div><a class="muted small" href="{up}essays/">← 文章</a>
 <span class="meta">ESSAY・{esc(e["date"])}</span><h1>{esc(e["title"])}</h1>{lead}</section>
