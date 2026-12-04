@@ -11,7 +11,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
 SITE = "LING'S NOTES"
 NAV = [("閱讀", "reading/"), ("文章", "essays/"), ("關於", "about/")]
-CARDS_URL = ""  # 私人區網址，之後填
+CARDS_URL = "https://claude.ai/artifact/JhzyVHa95nbhhc1vqJxAcs"  # 私人區（只有 Ling 能開）
 TAGLINE = "帶著過往的一切，<br>走向你的下一個旅途"
 INTRO = "這裡放我讀過的書、劃下的線，和慢慢長出來的想法。"
 
@@ -180,8 +180,10 @@ def essay_body(paras):
     for para in paras:
         k = re.match(r">\s*(K-?\d{3})\s+(.+)", para)
         if k:
-            out.append(f'<div class="kcard"><span class="meta">{k.group(1)}・想法卡・{LOCK} 登入後可看</span>'
-                       f'<b>{esc(k.group(2))}</b></div>')
+            kid = k.group(1).replace("-", "")
+            tag = f'a class="kcard" href="{CARDS_URL}#{kid}"' if CARDS_URL else 'div class="kcard"'
+            out.append(f'<{tag}><span class="meta">{kid}・想法卡・{LOCK} 登入後可看</span>'
+                       f'<b>{esc(k.group(2))}</b></{tag.split()[0]}>')
         elif para.startswith("=="):
             out.append(f'<p class="ending">{"<br>".join(esc(x.strip()) for x in para[2:].strip().splitlines())}</p>')
         elif para.startswith(">"):
