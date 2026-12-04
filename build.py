@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""LING'S NOTES 靜態網站產生器。
+用法：python3 build.py   → 產生 docs/（GitHub Pages 從 docs/ 發布）
+內容來源：content/reading/*.md（照 Ling 的心得格式）
+"""
+import html, re, shutil
+from pathlib import Path
+import markdown
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "docs"
+SITE = "LING'S NOTES"
+NAV = [("閱讀", "reading/"), ("文章", "essays/"), ("關於", "about/")]
+CARDS_URL = ""  # 私人區網址，之後填
+TAGLINE = "帶著過往的一切，<br>走向你的下一個旅途"
+INTRO = "這裡放我讀過的書、劃下的線，和慢慢長出來的想法。"
+
+LOCK = ('<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" '
+        'stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/>'
+        '<path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>')
+GRADS = ["#EEE6F8 0%, #E6F0FA 55%, #FBF1D9 100%", "#E6F0FA 0%, #FBF1D9 55%, #F8D4A8 100%",
+         "#FBF1D9 0%, #EEE6F8 100%", "#F8D4A8 0%, #FBF1D9 50%, #E6F0FA 100%"]
+md = lambda s: markdown.markdown(s.strip(), extensions=["sane_lists"])
+esc = html.escape
+
+
+def parse(path):
+    text = path.read_text(encoding="utf-8")
+    text = re.split(r"\n---\s*\n\s*## 〔給 Ling 確認〕", text)[0]
+    m = re.match(r"#\s*(\w\d{3})\s*《(.+?)》", text)
+    bid, full = m.group(1), m.group(2)
+    title, _, sub = full.partition("：")
+    secs, cur = {}, None
+    for line in text.splitlines()[1:]:
+        h = re.match(r"##\s+(.+)", line)
+        if h:
+            cur = h.group(1).strip(); secs[cur] = []
+        elif cur:
+            secs[cur].append(line)
+    secs = {k: "\n".join(v).strip() for k, v in secs.items()}
+    info = dict(re.findall(r"-\s*\*\*(.+?)\*\*：(.+)", secs.get("基本資訊", "")))
+    one = re.sub(r"^>\s*", "", secs.get("一句話總結", ""), flags=re.M).strip()
+    if one in ("", "待補"):
+        one = ""
+    return dict(id=bid, title=title, sub=sub, info=info, one=one, secs=secs)
+
+
+def page(title, body, depth, active=""):
+    up = "../" * depth
+    nav = "".join(
+        f'<a href="{up}{u}" class="pill{" on" if n == active else ""}"'
+        f'{" aria-current=page" if n == active else ""}>{n}</a>' for n, u in NAV)
+    cards = (f'<a class="pill muted" href="{CARDS_URL}">想法卡 {LOCK}</a>' if CARDS_URL
+             else f'<span class="pill muted" title="私人區・準備中">想法卡 {LOCK}</span>')
+    return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap">
+<link rel="stylesheet" href="{up}assets/style.css"></head><body><div class="wrap">
+<header class="top"><a class="logo" href="{up}">{SITE}</a><nav aria-label="網站">{nav}{cards}</nav></header>
+{body}
+<footer class="foot"><span>{SITE}</span><span>更多區塊・準備中</span></footer>
+</div></body></html>"""
+
+
+def cover(b, up, h=176):
+    f = ROOT / "assets/covers" / f"{b['id']}.jpg"
+    if f.exists():
+        return f'<img src="{up}assets/covers/{b["id"]}.jpg" alt="{esc(b["title"])} 封面" style="height:{h}px">'
+    return f'<span class="nocover" style="height:{h}px;width:{round(h*0.7)}px">封面待補</span>'
+
+
+def card(b, up, i, show_one=True):
+    meta = "・".join(x for x in (b["id"], b["info"].get("類型", ""), b["info"].get("閱讀日期", "")) if x)
+    extra = (f'<p>{esc(b["one"])}</p>' if show_one and b["one"]
+             else f'<span class="muted">{esc(b["info"].get("作者", ""))}</span>')
+    return (f'<a class="card" href="{up}reading/{b["id"]}/" data-type="{esc(b["info"].get("類型", ""))}">'
+            f'<div class="cv" style="background:linear-gradient(135deg,{GRADS[i % 4]})">{cover(b, up)}</div>'
+            f'<div class="cb"><span class="meta">{meta}</span><b>{esc(b["title"])}</b>{extra}</div></a>')
+
+
+def notes_html(raw):
+    lines = raw.splitlines()
+    label = ""
+    if lines and not lines[0].startswith(("#", "-", "1")):
+        label = lines.pop(0).strip().rstrip("。")
+    parts = re.split(r"^###\s+(.+)$", "\n".join(lines), flags=re.M)
+    intro, cards = parts[0].strip(), []
+    for i in range(1, len(parts), 2):
+        cards.append(f'<div class="note"><b>{esc(parts[i])}</b>{md(parts[i+1])}</div>')
+    body = (md(intro) if intro else "") + (f'<div class="notes">{"".join(cards)}</div>' if cards else "")
+    return label, body
+
+
+def related(raw, books, up):
+    out = []
+    for item in re.findall(r"^-\s*(.+)$", raw, flags=re.M):
+        m = re.match(r"(\w\d{3})", item)
+        url = re.search(r"https?://\S+", item)
+        if m and m.group(1) in books:
+            out.append(f'<a class="chip" href="{up}reading/{m.group(1)}/">{esc(item)}</a>')
+        elif url:
+            lab = item[:url.start()].strip(" ：:") or "連結"
+            out.append(f'<a class="chip" href="{url.group(0)}" target="_blank" rel="noopener">{esc(lab)} ↗</a>')
+        else:
+            out.append(f'<span class="chip">{esc(item)}</span>')
+    return out
+
+
+def book_page(b, books):
+    up, s, info = "../../", b["secs"], b["info"]
+    rows = "".join(f"<dt>{k if k != '閱讀日期' else '閱讀'}</dt><dd>{esc(info[k])}</dd>"
+                   for k in ("作者", "原書名", "閱讀日期", "來源") if k in info)
+    rel = related(s.get("相關連結", ""), books, up)
+    art = []
+    if b["one"]:
+        art.append(f'<blockquote class="one"><span aria-hidden="true">“</span><p>{esc(b["one"])}</p></blockquote>')
+    if s.get("適合誰"):
+        art.append(f'<p class="who"><span>適合誰</span>{esc(s["適合誰"])}</p>')
+    if s.get("心得"):
+        art.append(f'<section class="prose"><h2>心得</h2>{md(s["心得"])}</section>')
+    if s.get("這本書改變了我什麼"):
+        art.append(f'<section class="changed"><h2>這本書改變了我什麼</h2>{md(s["這本書改變了我什麼"])}</section>')
+    if s.get("重點筆記"):
+        label, body = notes_html(s["重點筆記"])
+        art.append('<div class="rule" aria-hidden="true"></div>')
+        art.append(f'<section class="prose"><div class="h2row"><h2>重點筆記</h2>'
+                   f'<span class="muted small">{esc(label)}</span></div>{body}</section>')
+    quotes = re.findall(r"^-\s*(.+)$", s.get("書中的幾句話", ""), flags=re.M)
+    if quotes:
+        qs = "".join(f'<blockquote class="q">{esc(q)}</blockquote>' for q in quotes)
+        art.append(f'<section class="prose"><h2>書中的幾句話</h2>{qs}'
+                   f'<span class="muted small">— {esc(info.get("作者", ""))}《{esc(b["title"])}》</span></section>')
+    body = f"""<section class="head"><a class="muted small" href="{up}reading/">← 閱讀</a>
+<span class="meta">{b["id"]} · {esc(info.get("類型", ""))}</span><h1>{esc(b["title"])}</h1>
+{f'<p class="muted">{esc(b["sub"])}</p>' if b["sub"] else ""}</section>
+<div class="cols"><aside class="side"><div class="cvbig" style="background:linear-gradient(135deg,{GRADS[0]})">{cover(b, up, 184)}</div>
+<dl class="info">{rows}</dl>{f'<div class="chips"><span class="muted">相關</span>{"".join(rel)}</div>' if rel else ""}</aside>
+<article class="art">{"".join(art)}</article></div>"""
+    return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
+
+
+def build():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    shutil.copytree(ROOT / "assets", OUT / "assets")
+    (OUT / ".nojekyll").write_text("")
+    books = {b["id"]: b for b in map(parse, sorted((ROOT / "content/reading").glob("*.md")))}
+    order = sorted(books.values(), key=lambda b: b["id"], reverse=True)
+
+    def write(rel, s):
+        p = OUT / rel / "index.html"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(s, encoding="utf-8")
+
+    for b in order:
+        write(f"reading/{b['id']}", book_page(b, books))
+
+    types = sorted({b["info"].get("類型", "") for b in order} - {""})
+    btns = '<button type="button" aria-pressed="true" data-f="">全部</button>' + "".join(
+        f'<button type="button" aria-pressed="false" data-f="{esc(t)}">{esc(t)}</button>' for t in types)
+    grid = "".join(card(b, "../", i, False) for i, b in enumerate(order))
+    write("reading", page(f"閱讀｜{SITE}", f"""<div class="banner" aria-hidden="true"></div>
+<div class="cols"><aside class="side"><h1 class="big">閱讀</h1><p class="muted">讀過的書、劃下的線，和轉成行動的部分。</p>
+<div class="stats"><div><b>{len(order)}</b><span>本書</span></div><div><b>{len(types)}</b><span>個分類</span></div></div>
+<div class="filters" role="group" aria-label="分類">{btns}</div></aside>
+<div class="grid" id="grid">{grid}</div></div>
+<script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
+document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.type!==b.dataset.f);}});</script>""", 1, "閱讀"))
+
+    hero_img = (ROOT / "assets/img/hero.jpg").exists()
+    hero = ('<img class="hero" src="assets/img/hero.jpg" alt="桌上的書、筆、花與咖啡的水彩插圖">' if hero_img
+            else '<div class="hero heroph" aria-hidden="true"></div>')
+    latest = "".join(card(b, "", i) for i, b in enumerate(order[:3]))
+    write("", page(SITE, f"""<section class="intro"><div class="introtext">
+<span class="kicker">READ · THINK · WRITE</span><h1>{TAGLINE}</h1><p class="muted">{INTRO}</p>
+<div class="btns"><a class="btn pearl" href="reading/">看閱讀心得</a><a class="btn" href="essays/">看文章</a></div></div>{hero}</section>
+<section class="block"><div class="h2row"><h2>最新閱讀</h2><a class="muted small" href="reading/">全部 →</a></div>
+<div class="grid">{latest}</div></section>""", 0))
+
+    write("essays", page(f"文章｜{SITE}", '<section class="head"><h1 class="big">文章</h1>'
+                         '<p class="muted">第一篇文章準備中。</p></section>', 1, "文章"))
+    write("about", page(f"關於｜{SITE}", '<section class="head"><h1 class="big">關於</h1>'
+                        '<p class="muted">自我介紹準備中。</p></section>', 1, "關於"))
+    print(f"built {len(order)} books → docs/")
+
+
+if __name__ == "__main__":
+    build()
