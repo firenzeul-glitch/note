@@ -144,21 +144,32 @@ def book_page(b, books):
 def parse_essay(path):
     text = path.read_text(encoding="utf-8")
     title = re.match(r"#\s*(.+)", text).group(1).strip()
-    meta = dict(re.findall(r"^-\s*\*\*(.+?)\*\*：(.+)$", text.split("\n\n", 1)[0], flags=re.M))
-    body = text.split("\n\n", 1)[1]
-    body, _, extra = body.partition("\n## 補充影片")
+    head, body = text.split("\n\n", 1)
+    meta = dict(re.findall(r"^-\s*\*\*(.+?)\*\*：(.+)$", head, flags=re.M))
+    m = re.search(r"\n## (.+)\n", "\n" + body)
+    vtitle, extra = "", ""
+    if m:
+        vtitle = m.group(1).strip(); body, extra = body.split("## " + vtitle, 1)
+    paras = [x.strip() for x in re.split(r"\n\s*\n", body.strip()) if x.strip()]
+    lead = paras.pop(0) if paras and not paras[0].startswith((">", "==")) else ""
     return dict(slug=path.stem, title=title, date=meta.get("日期", ""), summary=meta.get("摘要", ""),
+                kind=meta.get("類別", ""), mark=meta.get("標記", ""),
                 books=[x.strip() for x in re.split(r"[、,]", meta.get("串起的書", "")) if x.strip()],
-                body=body.strip(), videos=re.findall(r"^-\s*(.+?)：(https?://\S+)", extra, flags=re.M))
+                lead=lead, paras=paras, vtitle=vtitle,
+                videos=re.findall(r"^-\s*(.+?)：(https?://\S+)", extra, flags=re.M))
 
 
-def essay_body(raw):
+def essay_body(paras):
     out = []
-    for para in re.split(r"\n\s*\n", raw):
-        m = re.match(r">\s*(K-\d{3})\s+(.+)", para.strip())
-        if m:
-            out.append(f'<div class="kcard"><span class="meta">{m.group(1)}・想法卡・{LOCK} 登入後可看</span>'
-                       f'<b>{esc(m.group(2))}</b></div>')
+    for para in paras:
+        k = re.match(r">\s*(K-\d{3})\s+(.+)", para)
+        if k:
+            out.append(f'<div class="kcard"><span class="meta">{k.group(1)}・想法卡・{LOCK} 登入後可看</span>'
+                       f'<b>{esc(k.group(2))}</b></div>')
+        elif para.startswith("=="):
+            out.append(f'<p class="ending">{"<br>".join(esc(x.strip()) for x in para[2:].strip().splitlines())}</p>')
+        elif para.startswith(">"):
+            out.append(f'<p class="pull">{esc(re.sub(r"^>\s*", "", para, flags=re.M))}</p>')
         else:
             out.append(md(para))
     return "".join(out)
@@ -171,19 +182,26 @@ def essay_page(e, books):
         b = books.get(x)
         chips.append(f'<a class="chip" href="{up}reading/{x}/">{x} {esc(b["title"])}</a>' if b
                      else f'<span class="chip">{esc(x)}</span>')
-    vids = "".join(f'<a class="chip" href="{u}" target="_blank" rel="noopener">{esc(n)} ↗</a>' for n, u in e["videos"])
-    side = (f'<div class="side"><h2 class="sh">這篇串起的書</h2><div class="chips">{"".join(chips)}</div>'
-            + (f'<h2 class="sh">補充影片</h2><div class="chips">{vids}</div>' if vids else "") + "</div>")
-    body = f"""<section class="head"><a class="muted small" href="{up}essays/">← 文章</a>
-<span class="meta">ESSAY・{esc(e["date"])}</span><h1>{esc(e["title"])}</h1></section>
-<div class="cols"><article class="art prose essay">{essay_body(e["body"])}</article>{side}</div>"""
+    vids = "".join(f'<a class="vlink" href="{u}" target="_blank" rel="noopener">{esc(n)} ↗</a>' for n, u in e["videos"])
+    side = (f'<aside class="eside"><div class="sgroup"><b>這篇串起的書</b><div class="chips">{"".join(chips)}</div></div>'
+            + (f'<div class="sgroup"><b>{esc(e["vtitle"])}</b>{vids}</div>' if vids else "") + "</aside>")
+    lead = f'<p class="lead">{esc(e["lead"])}</p>' if e["lead"] else ""
+    body = f"""<section class="ehead"><div class="ebar" aria-hidden="true"></div><a class="muted small" href="{up}essays/">← 文章</a>
+<span class="meta">ESSAY・{esc(e["date"])}</span><h1>{esc(e["title"])}</h1>{lead}</section>
+<div class="ecols"><article class="essay">{essay_body(e["paras"])}</article>{side}</div>"""
     return page(f"{e['title']}｜{SITE}", body, 2, "文章")
 
 
 def essay_card(e, up):
-    n = len(e["books"])
-    return (f'<a class="ecard" href="{up}essays/{e["slug"]}/"><span class="meta">{esc(e["date"])}・串起 {n} 本書</span>'
-            f'<b>{esc(e["title"])}</b><p>{esc(e["summary"])}</p></a>')
+    ncards = sum(1 for p in e["paras"] if re.match(r">\s*K-\d{3}", p))
+    tags = f'<span class="tag">{len(e["books"])} 本書</span>' if e["books"] else ""
+    if ncards:
+        tags += f'<span class="tag">{ncards} 張想法卡 {LOCK}</span>'
+    kind = f'・{esc(e["kind"])}' if e["kind"] else ""
+    return (f'<a class="ecard" href="{up}essays/{e["slug"]}/" data-year="{esc(e["date"][:4])}">'
+            f'<div class="emark" aria-hidden="true"><span>{esc(e["mark"])}</span></div>'
+            f'<div class="ebody"><span class="meta">{esc(e["date"])}{kind}</span><b>{esc(e["title"])}</b>'
+            f'<p>{esc(e["summary"])}</p><div class="tags">{tags}</div></div></a>')
 
 
 def build():
@@ -229,10 +247,17 @@ document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.da
 <section class="block"><div class="h2row"><h2>最新閱讀</h2><a class="muted small" href="reading/">全部 →</a></div>
 <div class="grid">{latest}</div></section>{latest_e}""", 0))
 
-    elist = "".join(essay_card(e, "../") for e in essays) or '<p class="muted">第一篇文章準備中。</p>'
-    write("essays", page(f"文章｜{SITE}", '<section class="head"><h1 class="big">文章</h1>'
-                         '<p class="muted">把幾本書串在一起，寫成自己的話。</p></section>'
-                         f'<div class="elist">{elist}</div>', 1, "文章"))
+    years = sorted({e["date"][:4] for e in essays if e["date"]}, reverse=True)
+    ebtn = (f'<button type="button" aria-pressed="true" data-f="">全部・{len(essays)}</button>'
+            + "".join(f'<button type="button" aria-pressed="false" data-f="{y}">{y}</button>' for y in years))
+    elist = "".join(essay_card(e, "../") for e in essays)
+    write("essays", page(f"文章｜{SITE}", f"""<section class="ehead"><div class="ebar short" aria-hidden="true"></div>
+<h1 class="big">文章</h1><p class="lead">不只是一本書的心得，而是把幾本書、幾段經驗串在一起寫成的東西。</p></section>
+<div class="filters" role="group" aria-label="年份">{ebtn}</div>
+<div class="elist" id="elist">{elist}<div class="enext">下一篇・寫作中</div></div>
+<script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
+document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('#elist .ecard').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.year!==b.dataset.f);}});</script>""", 1, "文章"))
     write("about", page(f"關於｜{SITE}", '<section class="head"><h1 class="big">關於</h1>'
                         '<p class="muted">自我介紹準備中。</p></section>', 1, "關於"))
     print(f"built {len(order)} books → docs/")
