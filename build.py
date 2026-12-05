@@ -165,7 +165,7 @@ RTITLE = {"閱讀心得": "閱讀", "一日一書櫃": "一日一書櫃", "影�
 def rhead(active, up, counts):
     tabs = [("閱讀心得", "reading/"), ("一日一書櫃", "reading/shelf/"), ("影音心得", "reading/video/")]
     t = "".join(f'<a class="rtab{" on" if n == active else ""}" href="{up}{u}"'
-                f'{" aria-current=page" if n == active else ""}>{n} <span>{counts[n]}</span></a>' for n, u in tabs)
+                f'{" aria-current=page" if n == active else ""}>{RTITLE[n]} <span>{counts[n]}</span></a>' for n, u in tabs)
     return f'<section class="rhead"><nav class="rtabs" aria-label="閱讀分類">{t}</nav><h1>{RTITLE[active]}</h1></section>'
 
 
