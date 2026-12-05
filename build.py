@@ -11,6 +11,7 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
 SITE = "LING'S NOTES"
 NAV = [("閱讀", "reading/"), ("文章", "essays/"), ("關於", "about/")]
+PREVIEW_HAS = {f"B{i:03d}" for i in range(1, 11)} | {"B026"}  # 預覽用：專案裡已有內容的 B
 CARDS_URL = ""  # 公開站不連到私人區（Ling 決定）
 TAGLINE = "帶著過往的一切，<br>走向你的下一個旅途"
 INTRO = "這裡放我讀過的書、劃下的線，和慢慢長出來的想法。"
@@ -97,7 +98,7 @@ def notes_html(raw):
 
 def video(url, label):
     m = re.search(r"(?:v=|youtu\.be/)([\w-]{11})", url)
-    img = (f'<img src="https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg" alt="" loading="lazy">'
+    img = (f'<img src="https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">'
            if m else "")
     return (f'<a class="vthumb" href="{url}" target="_blank" rel="noopener"><span class="vimg">{img}'
             f'<span class="vplay" aria-hidden="true">▶</span></span><span class="vlab">{esc(label)} ↗</span></a>')
@@ -156,6 +157,100 @@ def book_page(b, books):
 <dl class="info">{rows}</dl>{rel_html(rel)}</aside>
 <article class="art">{"".join(art)}</article></div>"""
     return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
+
+
+def rhead(active, up, counts):
+    tabs = [("閱讀心得", "reading/"), ("一日一書櫃", "reading/shelf/"), ("影音心得", "reading/video/")]
+    t = "".join(f'<a class="rtab{" on" if n == active else ""}" href="{up}{u}"'
+                f'{" aria-current=page" if n == active else ""}>{n} <span>{counts[n]}</span></a>' for n, u in tabs)
+    return f'<section class="rhead"><nav class="rtabs" aria-label="閱讀分類">{t}</nav><h1>{active}</h1></section>'
+
+
+def unwiki(s):
+    return re.sub(r"\[\[(.+?)\]\]", r"\1", s)
+
+
+def parse_simple(path):
+    text = unwiki(path.read_text(encoding="utf-8"))
+    m = re.match(r"#\s*(\w\d{3})\s*《?(.+?)》?\s*\n", text)
+    bid, title = m.group(1), m.group(2).strip()
+    secs, cur = {}, None
+    for line in text.splitlines()[1:]:
+        h = re.match(r"##\s+(.+)", line)
+        if h:
+            cur = h.group(1).strip(); secs[cur] = []
+        elif cur:
+            secs[cur].append(line)
+    secs = {k: "\n".join(v).strip() for k, v in secs.items()}
+    info = dict(re.findall(r"-\s*\*\*(.+?)\*\*：(.+)", secs.get("基本資訊", "")))
+    vids = re.findall(r"^\s+-\s*(.+?)：(https?://\S+)", secs.get("基本資訊", ""), flags=re.M)
+    return dict(id=bid, title=title, secs=secs, info=info, vids=vids)
+
+
+def chips_plain(raw):
+    items = re.findall(r"^-\s*(.+)$", raw, flags=re.M)
+    return (f'<div class="chips"><span class="muted">相關</span>{"".join(f"<span class=chip>{esc(x)}</span>" for x in items)}</div>'
+            if items else "")
+
+
+def spine(row, i, linked, up):
+    bid, title, author, date = row
+    short = re.split(r"[：:，,？?。]", title)[0] if len(title) > 12 else title
+    h = 150 + min(len(short), 12) * 8
+    inner = (f'<span class="sp-t">{esc(short)}</span><span class="sp-id">{bid[1:]}</span>')
+    style = f'height:{h}px;background:linear-gradient(180deg,{GRADS[i % 4]})'
+    tip = esc(f"{bid} {title}" + (f"・{author}" if author else ""))
+    if linked:
+        return f'<a class="spine" href="{up}reading/shelf/{bid}/" style="{style}" title="{tip}">{inner}</a>'
+    return f'<span class="spine" style="{style}" title="{tip}">{inner}</span>'
+
+
+def shelf_page(b, counts):
+    up, s, info = "../../../", b["secs"], b["info"]
+    meta = "・".join(x for x in (info.get("作者", ""), info.get("閱讀日期", ""), info.get("類型", "")) if x)
+    parts = []
+    if s.get("開場"):
+        parts.append(f'<div class="opening">{md(s["開場"])}</div>')
+    if s.get("我的聯想"):
+        parts.append(f'<section class="changed"><h2>我的聯想</h2>{md(s["我的聯想"])}</section>')
+    if s.get("這次讀到"):
+        segs = re.split(r"^###\s+(.+)$", s["這次讀到"], flags=re.M)
+        cards = "".join(f'<div class="note"><b>{esc(segs[i])}</b>{md(segs[i+1])}</div>' for i in range(1, len(segs), 2))
+        parts.append(f'<section class="prose"><div class="h2row"><h2>這次讀到</h2><span class="muted small">口說內容由 AI 整理</span></div>'
+                     f'<div class="notes two">{cards}</div></section>')
+    parts.append('<div class="later">之後讀完整本、寫成心得，這裡會出現「→ 完整心得」。</div>')
+    body = f"""<section class="head narrow"><a class="back" href="{up}reading/shelf/"><span aria-hidden="true">←</span>回到一日一書櫃</a>
+<span class="meta">{b["id"]}</span><h1>{esc(b["title"])}</h1>
+<div class="bmeta"><span class="btag">一日一書櫃・30 分鐘選讀</span><span class="muted">{esc(meta)}</span></div></section>
+<article class="art narrow">{"".join(parts)}</article>"""
+    return page(f"{b['title']}｜{SITE}", body, 3, "閱讀")
+
+
+def video_page(c):
+    up, s, info = "../../../", c["secs"], c["info"]
+    vids = "".join(video(u, n) for n, u in c["vids"])
+    art = []
+    if s.get("心得"):
+        art.append(f'<section class="prose"><h2>心得</h2>{md(s["心得"])}</section>')
+    if s.get("影片重點整理"):
+        label, body = notes_html(s["影片重點整理"])
+        art.append('<div class="rule" aria-hidden="true"></div>')
+        art.append(f'<section class="prose"><h2>影片重點整理</h2>{body}</section>')
+    rows = f'<dt>頻道</dt><dd>{esc(info.get("頻道", ""))}</dd><dt>影片</dt><dd>{len(c["vids"])} 支</dd>'
+    body = f"""<section class="head"><a class="back" href="{up}reading/video/"><span aria-hidden="true">←</span>回到影音心得</a>
+<span class="meta">{c["id"]} · 影音心得</span><h1>{esc(c["title"])}</h1></section>
+<div class="cols"><aside class="side"><dl class="info">{rows}</dl><div class="vgrid single">{vids}</div>{chips_plain(s.get("相關連結", ""))}</aside>
+<article class="art">{"".join(art)}</article></div>"""
+    return page(f"{c['title']}｜{SITE}", body, 3, "閱讀")
+
+
+def video_card(c, up, i):
+    m = re.search(r"(?:v=|youtu\.be/)([\w-]{11})", c["vids"][0][1]) if c["vids"] else None
+    img = f'<img src="https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">' if m else ""
+    meta = f'{c["id"]}・{c["info"].get("頻道", "")}・{len(c["vids"])} 支影片'
+    return (f'<a class="card" href="{up}reading/video/{c["id"]}/"><div class="cv vcv" style="background:linear-gradient(135deg,{GRADS[i % 4]})">'
+            f'<span class="vimg">{img}<span class="vplay" aria-hidden="true">▶</span></span></div>'
+            f'<div class="cb"><span class="meta">{esc(meta)}</span><b>{esc(c["title"])}</b></div></a>')
 
 
 def parse_essay(path):
@@ -242,14 +337,51 @@ def build():
     btns = '<button type="button" aria-pressed="true" data-f="">全部</button>' + "".join(
         f'<button type="button" aria-pressed="false" data-f="{esc(t)}">{esc(t)}</button>' for t in types)
     grid = "".join(card(b, "../", i, False) for i, b in enumerate(order))
-    write("reading", page(f"閱讀｜{SITE}", f"""<div class="banner" aria-hidden="true"></div>
-<div class="cols"><aside class="side"><h1 class="big">閱讀</h1><p class="muted">讀過的書、劃下的線，和轉成行動的部分。</p>
+    shelf_rows = [l.split("\t") for l in (ROOT / "content/shelf/_list.tsv").read_text(encoding="utf-8").splitlines() if l.strip()]
+    shelf = {b["id"]: b for b in map(parse_simple, sorted((ROOT / "content/shelf").glob("B*.md")))}
+    vids = sorted(map(parse_simple, (ROOT / "content/video").glob("C*.md")), key=lambda c: c["id"], reverse=True)
+    counts = {"閱讀心得": len(order), "一日一書櫃": len(shelf_rows), "影音心得": len(vids)}
+    write("reading", page(f"閱讀｜{SITE}", f"""{rhead("閱讀心得", "../", counts)}
+<div class="cols"><aside class="side">
 <div class="stats"><div><b>{len(order)}</b><span>本書</span></div><div><b>{len(types)}</b><span>個分類</span></div></div>
 <div class="filters" role="group" aria-label="分類">{btns}</div></aside>
 <div class="grid" id="grid">{grid}</div></div>
 <script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
 document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.type!==b.dataset.f);}});</script>""", 1, "閱讀"))
+
+    for b in shelf.values():
+        write(f"reading/shelf/{b['id']}", shelf_page(b, counts))
+    months = {}
+    for r in shelf_rows:
+        months.setdefault(r[3], []).append(r)
+    yrs = sorted({m[:4] for m in months}, reverse=True)
+    groups = ""
+    for mo in sorted(months, reverse=True):
+        rows = months[mo]
+        sp = "".join(spine(r, int(r[0][1:]), r[0] in shelf or r[0] in PREVIEW_HAS, "../../") for r in rows)
+        groups += (f'<div class="shelfgrp" data-year="{mo[:4]}"><div class="spines">{sp}</div>'
+                   f'<div class="plank" aria-hidden="true"></div><span class="mlabel">{mo}・{len(rows)} 本</span></div>')
+    ybtn = (f'<button type="button" aria-pressed="true" data-f="">全部</button>'
+            + "".join(f'<button type="button" aria-pressed="false" data-f="{y}">{y}</button>' for y in yrs))
+    write("reading/shelf", page(f"一日一書櫃｜{SITE}", f"""{rhead("一日一書櫃", "../../", counts)}
+<div class="cols"><aside class="side">
+<div class="stats"><div><b>{len(shelf_rows)}</b><span>本書</span></div><div><b>{len(months)}</b><span>個月</span></div></div>
+<p class="muted small">在圖書館挑一個書櫃、一本書，讀 30 分鐘，用說的記下感興趣的部分，再交給 AI 整理。</p>
+<div class="filters" role="group" aria-label="年份">{ybtn}</div></aside>
+<div class="shelves" id="shelves">{groups}</div></div>
+<script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
+document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.year!==b.dataset.f);}});</script>""", 2, "閱讀"))
+
+    for c in vids:
+        write(f"reading/video/{c['id']}", video_page(c))
+    nv = sum(len(c["vids"]) for c in vids)
+    vgrid = "".join(video_card(c, "../../", i) for i, c in enumerate(vids))
+    write("reading/video", page(f"影音心得｜{SITE}", f"""{rhead("影音心得", "../../", counts)}
+<div class="cols"><aside class="side">
+<div class="stats"><div><b>{len(vids)}</b><span>篇心得</span></div><div><b>{nv}</b><span>支影片</span></div></div></aside>
+<div class="grid">{vgrid}</div></div>""", 2, "閱讀"))
 
     hero_img = (ROOT / "assets/img/hero.jpg").exists()
     hero = ('<img class="hero" src="assets/img/hero.jpg" alt="桌上的書、筆、花與咖啡的水彩插圖">' if hero_img
