@@ -11,7 +11,6 @@ ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
 SITE = "LING'S NOTES"
 NAV = [("閱讀", "reading/"), ("文章", "essays/"), ("關於", "about/")]
-PREVIEW_HAS = {f"B{i:03d}" for i in range(1, 11)} | {"B026"}  # 預覽用：專案裡已有內容的 B
 CARDS_URL = ""  # 公開站不連到私人區（Ling 決定）
 TAGLINE = "帶著過往的一切，<br>走向你的下一個旅途"
 INTRO = "這裡放我讀過的書、劃下的線，和慢慢長出來的想法。"
@@ -160,11 +159,14 @@ def book_page(b, books):
     return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
 
 
+RTITLE = {"閱讀心得": "閱讀", "一日一書櫃": "一日一書櫃", "影音心得": "影音"}
+
+
 def rhead(active, up, counts):
     tabs = [("閱讀心得", "reading/"), ("一日一書櫃", "reading/shelf/"), ("影音心得", "reading/video/")]
     t = "".join(f'<a class="rtab{" on" if n == active else ""}" href="{up}{u}"'
                 f'{" aria-current=page" if n == active else ""}>{n} <span>{counts[n]}</span></a>' for n, u in tabs)
-    return f'<section class="rhead"><nav class="rtabs" aria-label="閱讀分類">{t}</nav><h1>{active}</h1></section>'
+    return f'<section class="rhead"><nav class="rtabs" aria-label="閱讀分類">{t}</nav><h1>{RTITLE[active]}</h1></section>'
 
 
 def unwiki(s):
@@ -360,7 +362,7 @@ document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.da
     groups = ""
     for mo in sorted(months, reverse=True):
         rows = months[mo]
-        sp = "".join(spine(r, int(r[0][1:]), r[0] in shelf or r[0] in PREVIEW_HAS, "../../") for r in rows)
+        sp = "".join(spine(r, int(r[0][1:]), r[0] in shelf, "../../") for r in rows)
         groups += (f'<div class="shelfgrp" data-year="{mo[:4]}"><div class="spines">{sp}</div>'
                    f'<div class="plank" aria-hidden="true"></div><span class="mlabel">{mo}・{len(rows)} 本</span></div>')
     ybtn = (f'<button type="button" aria-pressed="true" data-f="">全部</button>'
