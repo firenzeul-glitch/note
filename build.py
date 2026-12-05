@@ -19,6 +19,7 @@ INTRO = "這裡放我讀過的書、劃下的線，和慢慢長出來的想法�
 LOCK = ('<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" '
         'stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/>'
         '<path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>')
+CAPS = ["#D8C9EE", "#CFE2F6", "#FBF1D9", "#F8D4A8"]  # 書頭：reflect-lilac / reflect-blue / cream / peach
 GRADS = ["#EEE6F8 0%, #E6F0FA 55%, #FBF1D9 100%", "#E6F0FA 0%, #FBF1D9 55%, #F8D4A8 100%",
          "#FBF1D9 0%, #EEE6F8 100%", "#F8D4A8 0%, #FBF1D9 50%, #E6F0FA 100%"]
 md = lambda s: markdown.markdown(s.strip(), extensions=["sane_lists"])
@@ -198,7 +199,7 @@ def spine(row, i, linked, up):
     short = re.split(r"[：:，,？?。]", title)[0] if len(title) > 12 else title
     h = 150 + min(len(short), 12) * 8
     inner = (f'<span class="sp-t">{esc(short)}</span><span class="sp-id">{bid[1:]}</span>')
-    style = f'height:{h}px;background:linear-gradient(180deg,{GRADS[i % 4]})'
+    style = f'height:{h}px;--cap:{CAPS[i % 4]}'
     tip = esc(f"{bid} {title}" + (f"・{author}" if author else ""))
     if linked:
         return f'<a class="spine" href="{up}reading/shelf/{bid}/" style="{style}" title="{tip}">{inner}</a>'

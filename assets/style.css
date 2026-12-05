@@ -135,7 +135,7 @@ h1,h2{font-family:var(--serif);margin:0}
 .shelves{flex:999 1 560px;min-width:0;display:flex;flex-wrap:wrap;gap:30px 26px;align-items:flex-end;padding:26px;border-radius:24px;background:#FDFBF8;border:1px solid var(--line)}
 .shelfgrp{display:flex;flex-direction:column;gap:6px}.shelfgrp[hidden]{display:none}
 .spines{display:flex;align-items:flex-end;gap:4px;padding:0 4px}
-.spine{writing-mode:vertical-rl;width:44px;padding:12px 0 10px;border-radius:6px 6px 3px 3px;border:1px solid var(--line);box-shadow:0 2px 6px rgba(150,135,200,.12);display:flex;align-items:center;justify-content:space-between;font-family:var(--serif);font-size:14px;line-height:1.25;overflow:hidden;color:var(--ink)}
+.spine{position:relative;background:#fff;writing-mode:vertical-rl;width:44px;padding:26px 0 10px;border-radius:6px 6px 3px 3px;border:1px solid var(--line);box-shadow:0 2px 6px rgba(150,135,200,.12);display:flex;align-items:center;justify-content:space-between;font-family:var(--serif);font-size:14px;line-height:1.25;overflow:hidden;color:var(--ink)}
 a.spine:hover{opacity:1;transform:translateY(-6px);box-shadow:0 8px 16px rgba(150,135,200,.25)}
 a.spine{transition:transform .15s}
 span.spine{opacity:.55}
@@ -154,3 +154,4 @@ span.spine{opacity:.55}
 .vgrid.single{grid-template-columns:1fr}
 .spines{flex-wrap:wrap;row-gap:8px}
 @media(max-width:600px){.shelves{padding:18px 14px;gap:24px 18px}.spine{width:36px;font-size:13px}.spines{gap:4px}}
+.spine::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--cap)}
