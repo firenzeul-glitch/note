@@ -123,7 +123,7 @@ h1,h2{font-family:var(--serif);margin:0}
 .back:hover{opacity:1;border-color:var(--sub)}
 /* reading header (illustration + tabs) */
 .rhead{position:relative;overflow:hidden;border-radius:24px;padding:24px 28px 28px;min-height:210px;display:flex;flex-direction:column;justify-content:space-between;gap:18px;background:#FBF8F3 url(img/hero.jpg) right 27%/cover no-repeat}
-.rhead::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,248,243,.94) 0%,rgba(251,248,243,.82) 38%,rgba(251,248,243,0) 70%)}
+.rhead::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(251,248,243,.94) 0%,rgba(251,248,243,.85) 48%,rgba(251,248,243,0) 76%)}
 .rhead>*{position:relative}
 .rhead h1{font-size:34px;letter-spacing:.06em}
 .rtabs{display:flex;flex-wrap:wrap;gap:8px}
@@ -157,3 +157,5 @@ span.spine{opacity:.55}
 .spine::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--cap)}
 .rtitle{display:flex;flex-direction:column;gap:8px;max-width:440px}
 .rtitle p{margin:0;font-size:15px;line-height:1.8;color:var(--sub)}
+@media(min-width:601px){.rtitle{max-width:none}.rtitle p{white-space:nowrap}}
+@media(max-width:600px){.rtitle p{min-height:3.6em}}
