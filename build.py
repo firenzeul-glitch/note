@@ -159,6 +159,9 @@ def book_page(b, books):
     return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
 
 
+RDESC = {"閱讀心得": "讀過的書、劃下的線，和轉成行動的部分。",
+         "一日一書櫃": "在圖書館挑一個書櫃、一本書，讀 30 分鐘，用說的記下感興趣的部分，再交給 AI 整理。",
+         "影音心得": "從影片裡學到的東西，和我後來怎麼用上它。"}
 RTITLE = {"閱讀心得": "閱讀", "一日一書櫃": "一日一書櫃", "影音心得": "影音"}
 
 
@@ -166,7 +169,7 @@ def rhead(active, up, counts):
     tabs = [("閱讀心得", "reading/"), ("一日一書櫃", "reading/shelf/"), ("影音心得", "reading/video/")]
     t = "".join(f'<a class="rtab{" on" if n == active else ""}" href="{up}{u}"'
                 f'{" aria-current=page" if n == active else ""}>{RTITLE[n]} <span>{counts[n]}</span></a>' for n, u in tabs)
-    return f'<section class="rhead"><nav class="rtabs" aria-label="閱讀分類">{t}</nav><h1>{RTITLE[active]}</h1></section>'
+    return f'<section class="rhead"><nav class="rtabs" aria-label="閱讀分類">{t}</nav><div class="rtitle"><h1>{RTITLE[active]}</h1><p>{RDESC[active]}</p></div></section>'
 
 
 def unwiki(s):
@@ -370,7 +373,6 @@ document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.da
     write("reading/shelf", page(f"一日一書櫃｜{SITE}", f"""{rhead("一日一書櫃", "../../", counts)}
 <div class="cols"><aside class="side">
 <div class="stats"><div><b>{len(shelf_rows)}</b><span>本書</span></div><div><b>{len(months)}</b><span>個月</span></div></div>
-<p class="muted small">在圖書館挑一個書櫃、一本書，讀 30 分鐘，用說的記下感興趣的部分，再交給 AI 整理。</p>
 <div class="filters" role="group" aria-label="年份">{ybtn}</div></aside>
 <div class="shelves" id="shelves">{groups}</div></div>
 <script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
