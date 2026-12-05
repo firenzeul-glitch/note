@@ -149,7 +149,7 @@ def book_page(b, books):
         qs = "".join(f'<blockquote class="q">{esc(q)}</blockquote>' for q in quotes)
         art.append(f'<section class="prose"><h2>書中的幾句話</h2>{qs}'
                    f'<span class="muted small">— {esc(info.get("作者", ""))}《{esc(b["title"])}》</span></section>')
-    body = f"""<section class="head"><a class="muted small" href="{up}reading/">← 閱讀</a>
+    body = f"""<section class="head"><a class="back" href="{up}reading/"><span aria-hidden="true">←</span>回到閱讀</a>
 <span class="meta">{b["id"]} · {esc(info.get("類型", ""))}</span><h1>{esc(b["title"])}</h1>
 {f'<p class="muted">{esc(b["sub"])}</p>' if b["sub"] else ""}</section>
 <div class="cols"><aside class="side"><div class="cvbig" style="background:linear-gradient(135deg,{GRADS[0]})">{cover(b, up, 184)}</div>
@@ -205,7 +205,7 @@ def essay_page(e, books):
     side = (f'<aside class="eside"><div class="sgroup"><b>這篇串起的書</b><div class="chips">{"".join(chips)}</div></div>'
             + (f'<div class="sgroup"><b>{esc(e["vtitle"])}</b><div class="vgrid">{vids}</div></div>' if vids else "") + "</aside>")
     lead = f'<p class="lead">{esc(e["lead"])}</p>' if e["lead"] else ""
-    body = f"""<section class="ehead"><div class="ebar" aria-hidden="true"></div><a class="muted small" href="{up}essays/">← 文章</a>
+    body = f"""<section class="ehead"><div class="ebar" aria-hidden="true"></div><a class="back" href="{up}essays/"><span aria-hidden="true">←</span>回到文章</a>
 <span class="meta">ESSAY・{esc(e["date"])}</span><h1>{esc(e["title"])}</h1>{lead}</section>
 <div class="ecols"><article class="essay">{essay_body(e["paras"])}</article>{side}</div>"""
     return page(f"{e['title']}｜{SITE}", body, 2, "文章")
