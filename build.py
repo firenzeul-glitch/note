@@ -55,8 +55,7 @@ def page(title, body, depth, active=""):
     nav = "".join(
         f'<a href="{up}{u}" class="pill{" on" if n == active else ""}"'
         f'{" aria-current=page" if n == active else ""}>{n}</a>' for n, u in NAV)
-    cards = (f'<a class="pill muted" href="{CARDS_URL}">想法卡 {LOCK}</a>' if CARDS_URL
-             else f'<span class="pill muted" title="私人區・準備中">想法卡 {LOCK}</span>')
+    cards = ''  # 公開站不放想法卡入口
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
