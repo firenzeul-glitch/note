@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """LING'S NOTES 靜態網站產生器。
 用法：python3 build.py   → 產生 docs/（GitHub Pages 從 docs/ 發布）
@@ -436,8 +437,38 @@ document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.
 <script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
 document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('#elist .ecard').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.year!==b.dataset.f);}});</script>""", 1, "文章"))
-    write("about", page(f"關於｜{SITE}", '<section class="head"><h1 class="big">關於</h1>'
-                        '<p class="muted">自我介紹準備中。</p></section>', 1, "關於"))
+    hero_rel = "../assets/img/hero.jpg"
+    av = os.environ.get("ABOUT_V", "C")
+    origin = "首頁那句「帶著過往的一切，走向你的下一個旅途」，發想自電影《蜘蛛人：驚奇再起》裡，關的畢業演說。"
+    if av == "A":   # 插圖頁首（同閱讀區）
+        head = ('<section class="rhead ahead-a"><span class="kicker">ABOUT</span><div class="rtitle"><h1>我是 Ling</h1>'
+                '<p>帶著過往的一切，走向你的下一個旅途。</p></div></section>')
+        first = '<p class="lead">這句話發想自電影《蜘蛛人：驚奇再起》裡，關的畢業演說。</p>'
+    elif av == "B":  # 文字頁首＋金句卡
+        head = '<section class="ehead"><span class="kicker">ABOUT</span><h1 class="big">我是 Ling</h1></section>'
+        first = ('<figure class="aquote"><blockquote>帶著過往的一切，<br>走向你的下一個旅途</blockquote>'
+                 '<figcaption>發想自電影《蜘蛛人：驚奇再起》裡，關的畢業演說。</figcaption></figure>')
+    else:           # 漸層細條頁首（同文章頁）
+        head = ('<section class="ehead"><div class="ebar" aria-hidden="true"></div><span class="kicker">ABOUT</span>'
+                '<h1 class="big aname">我是 Ling</h1><p class="lead">' + origin + '</p></section>')
+        first = ""
+    about = f"""{head}
+<div class="cols acols"><article class="art about">{first}
+<section class="prose"><h2>關於我</h2>
+<p>2014 年是關注社會的起點。2023 年重新檢視、梳理自己，接下來到 2026 年，都在整頓跟調整。</p>
+<p>這幾年，書籍帶給我很深的影響。在此之前大多是讀小說，但也多虧以往十幾萬、甚至到百萬字的閱讀，現在才能維持看書的習慣。</p></section>
+<section class="prose"><h2>為什麼有這個網站</h2>
+<p>做成網站，最開始是想把自己的閱讀心得做成好看的形式，也包含了想要嘗試 Claude 的功能。做著做著，發現也在觀察自己的軌跡。</p></section>
+<p class="ending">看著自己走過的路、擁有的東西，以及想要感謝的一切。</p>
+<section class="prose"><h2>這裡有什麼</h2><ul class="asteps">
+<li><a href="../reading/"><b>閱讀</b><span>整本讀完的書，寫下心得和轉成行動的部分。</span></a></li>
+<li><a href="../reading/shelf/"><b>一日一書櫃</b><span>在圖書館挑一本書讀 30 分鐘，用說的記下來。</span></a></li>
+<li><a href="../reading/video/"><b>影音</b><span>從影片裡學到的東西。</span></a></li>
+<li><a href="../essays/"><b>文章</b><span>把不同的書和經驗放在一起的心得。</span></a></li></ul></section></article>
+<aside class="side aside-about"><img class="ahero" src="{hero_rel}" alt="桌上的書、筆、花與咖啡的水彩插圖">
+<div class="astats"><div><b>{len(order)}</b><span>本閱讀心得</span></div><div><b>{len(shelf_rows)}</b><span>本一日一書櫃</span></div>
+<div><b>{len(vids)}</b><span>篇影音</span></div><div><b>{len(essays)}</b><span>篇文章</span></div></div></aside></div>"""
+    write("about", page(f"關於｜{SITE}", about, 1, "關於"))
     print(f"built {len(order)} books → docs/")
 
 
