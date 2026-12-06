@@ -178,6 +178,7 @@ def unwiki(s):
 
 def parse_simple(path):
     text = unwiki(path.read_text(encoding="utf-8"))
+    text = re.sub(r"(?m)^([^\s#>\-].*)\n(?=- )", r"\1\n\n", text)  # 清單前補空行，避免黏進上一段
     m = re.match(r"#\s*(\w\d{3})\s*《?(.+?)》?\s*\n", text)
     bid, title = m.group(1), m.group(2).strip()
     secs, cur = {}, None
