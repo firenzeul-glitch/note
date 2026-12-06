@@ -12,8 +12,8 @@ OUT = ROOT / "docs"
 SITE = "LING'S NOTES"
 NAV = [("閱讀", "reading/"), ("文章", "essays/"), ("關於", "about/")]
 CARDS_URL = ""  # 公開站不連到私人區（Ling 決定）
-TAGLINE = "帶著過往的一切，<br>走向你的下一個旅途"
-INTRO = "這裡放我讀過的書、劃下的線，和慢慢長出來的想法。"
+TAGLINE = "閱讀和累積的過程"
+INTRO = "帶著過往的一切，走向你的下一個旅途"
 
 LOCK = ('<svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" '
         'stroke="currentColor" stroke-width="2.2"><rect x="5" y="11" width="14" height="10" rx="2"/>'
