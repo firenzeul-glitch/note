@@ -80,7 +80,7 @@ def page(title, body, depth, active="", desc=""):
 <link rel="stylesheet" href="{up}assets/style.css?v={CSSV}"></head><body><div class="wrap">
 <header class="top"><a class="logo" href="{up}">{SITE}</a><nav aria-label="網站">{nav}{cards}</nav></header>
 {body}
-<footer class="foot"><span>{SITE}</span><span>閱讀和累積的過程</span></footer>
+<footer class="foot"><span>{SITE}・閱讀和累積的過程</span><span>© 2026 Ling</span></footer>
 </div></body></html>"""
 
 
