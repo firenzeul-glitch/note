@@ -161,7 +161,7 @@ def book_page(b, books):
     return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
 
 
-RDESC = {"閱讀心得": "讀過的書、劃下的線，和轉成行動的部分。",
+RDESC = {"閱讀心得": "讀過的書和收穫，和轉成行動的部分。",
          "一日一書櫃": "在圖書館挑一個書櫃、一本書，讀 30 分鐘，用說的記下感興趣的部分，再交給 AI 整理。",
          "影音心得": "從影片裡學到的東西，和我後來怎麼用上它。"}
 RTITLE = {"閱讀心得": "閱讀", "一日一書櫃": "一日一書櫃", "影音心得": "影音"}
@@ -423,7 +423,7 @@ document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.
             + "".join(f'<button type="button" aria-pressed="false" data-f="{y}">{y}</button>' for y in years))
     elist = "".join(essay_card(e, "../") for e in essays)
     write("essays", page(f"文章｜{SITE}", f"""<section class="ehead"><div class="ebar short" aria-hidden="true"></div>
-<h1 class="big">文章</h1><p class="lead">不只是一本書的心得，而是把幾本書、幾段經驗串在一起寫成的東西。</p></section>
+<h1 class="big">文章</h1><p class="lead">不一定是一本書，不同的書跟經驗放在一起的心得。</p></section>
 <div class="filters" role="group" aria-label="年份">{ebtn}</div>
 <div class="elist" id="elist">{elist}<div class="enext">下一篇・寫作中</div></div>
 <script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
