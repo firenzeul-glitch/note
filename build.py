@@ -29,6 +29,8 @@ CSSV = hashlib.md5((ROOT / "assets/style.css").read_bytes()).hexdigest()[:8]
 def parse(path):
     text = path.read_text(encoding="utf-8")
     text = re.split(r"\n---\s*\n\s*## 〔給 Ling 確認〕", text)[0]
+    text = re.sub(r"(?m)^(?!\d+\. )([^\s#>\-|].*)\n(?=- |\d+\. )", r"\1\n\n", text)  # 清單前補空行
+    text = re.sub(r"(?m)^ {2}(?=- |\d+\. )", "    ", text)  # 兩格縮排的子清單改四格
     m = re.match(r"#\s*(\w\d{3})\s*《(.+?)》", text)
     bid, full = m.group(1), m.group(2)
     title, _, sub = full.partition("：")
