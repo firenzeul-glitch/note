@@ -198,3 +198,6 @@ span.spine{opacity:.55}
 .aquote figcaption{margin-top:10px;font-size:13px;color:var(--sub)}
 .about .ending{margin:0}
 .ehead h1.aname{font-size:clamp(26px,3vw,30px)}
+.idea{margin:0;padding:6px 0 6px 18px;border-left:4px solid transparent;border-image:linear-gradient(180deg,#F5A04A,#D8C9EE,#CFE2F6) 1;font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.8}
+.idea2{margin:0;padding:14px 18px;border-radius:16px;background:#FBF1D9;font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.8;display:flex;gap:12px;align-items:baseline}
+.idea2 span{flex:0 0 auto;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:500;color:#B0560C;letter-spacing:.1em}

@@ -284,10 +284,7 @@ def essay_body(paras):
     for para in paras:
         k = re.match(r">\s*(K-?\d{3})\s+(.+)", para)
         if k:
-            kid = k.group(1).replace("-", "")
-            tag = f'a class="kcard" href="{CARDS_URL}#{kid}"' if CARDS_URL else 'div class="kcard"'
-            out.append(f'<{tag}><span class="meta">{kid}・想法卡・{LOCK} 登入後可看</span>'
-                       f'<b>{esc(k.group(2))}</b></{tag.split()[0]}>')
+            out.append(f'<p class="idea">{esc(k.group(2))}</p>')  # 想法：彩色細線＋粗體，不顯示編號
         elif para.startswith("=="):
             out.append(f'<p class="ending">{"<br>".join(esc(x.strip()) for x in para[2:].strip().splitlines())}</p>')
         elif para.startswith(">"):
@@ -324,8 +321,6 @@ def ecover(e, up):
 def essay_card(e, up):
     ncards = sum(1 for p in e["paras"] if re.match(r">\s*K-?\d{3}", p))
     tags = f'<span class="tag">{len(e["books"])} 本書</span>' if e["books"] else ""
-    if ncards:
-        tags += f'<span class="tag">{ncards} 張想法卡 {LOCK}</span>'
     kind = f'・{esc(e["kind"])}' if e["kind"] else ""
     return (f'<a class="ecard" href="{up}essays/{e["slug"]}/" data-year="{esc(e["date"][:4])}">'
             f'<div class="emark" aria-hidden="true">{ecover(e, up)}</div>'
