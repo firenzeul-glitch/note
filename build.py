@@ -50,7 +50,17 @@ def parse(path):
     return dict(id=bid, title=title, sub=sub, info=info, one=one, secs=secs)
 
 
-def page(title, body, depth, active=""):
+SITE_URL = "https://firenzeul-glitch.github.io/note/"
+DEFAULT_DESC = "閱讀和累積的過程"
+
+
+def plain(t, n=90):
+    t = re.sub(r"<[^>]+>|\*\*|\[\[|\]\]|^#+\s*|^[->]\s*", "", t or "", flags=re.M)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t if len(t) <= n else t[:n] + "…"
+
+
+def page(title, body, depth, active="", desc=""):
     up = "../" * depth
     nav = "".join(
         f'<a href="{up}{u}" class="pill{" on" if n == active else ""}"'
@@ -59,6 +69,11 @@ def page(title, body, depth, active=""):
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(title)}</title>
+<meta name="description" content="{esc(desc or DEFAULT_DESC)}">
+<meta property="og:site_name" content="{SITE}"><meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc or DEFAULT_DESC)}">
+<meta property="og:image" content="{SITE_URL}assets/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap">
 <link rel="icon" href="{up}assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="{up}assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
@@ -158,7 +173,7 @@ def book_page(b, books):
 <div class="cols"><aside class="side"><div class="cvbig" style="background:linear-gradient(135deg,{GRADS[0]})">{cover(b, up, 184)}</div>
 <dl class="info">{rows}</dl>{rel_html(rel)}</aside>
 <article class="art">{"".join(art)}</article></div>"""
-    return page(f"{b['title']}｜{SITE}", body, 2, "閱讀")
+    return page(f"{b['title']}｜{SITE}", body, 2, "閱讀", plain(b["one"] or b["secs"].get("心得", "")))
 
 
 RDESC = {"閱讀心得": "讀過的書和收穫，和轉成行動的部分。",
@@ -231,7 +246,7 @@ def shelf_page(b, counts):
 <span class="meta">{b["id"]}</span><h1>{esc(b["title"])}</h1>
 <div class="bmeta"><span class="btag">一日一書櫃・30 分鐘選讀</span><span class="muted">{esc(meta)}</span></div></section>
 <article class="art narrow">{"".join(parts)}</article>"""
-    return page(f"{b['title']}｜{SITE}", body, 3, "閱讀")
+    return page(f"{b['title']}｜{SITE}", body, 3, "閱讀", plain(s.get("開場", "")))
 
 
 def video_page(c):
@@ -249,7 +264,7 @@ def video_page(c):
 <span class="meta">{c["id"]} · 影音心得</span><h1>{esc(c["title"])}</h1></section>
 <div class="cols"><aside class="side"><dl class="info">{rows}</dl><div class="vgrid single">{vids}</div>{chips_plain(s.get("相關連結", ""))}</aside>
 <article class="art">{"".join(art)}</article></div>"""
-    return page(f"{c['title']}｜{SITE}", body, 3, "閱讀")
+    return page(f"{c['title']}｜{SITE}", body, 3, "閱讀", plain(s.get("心得", "")))
 
 
 def video_card(c, up, i):
@@ -308,7 +323,7 @@ def essay_page(e, books):
     body = f"""<section class="ehead"><div class="ebar" aria-hidden="true"></div><a class="back" href="{up}essays/"><span aria-hidden="true">←</span>回到文章</a>
 <span class="meta">ESSAY・{esc(e["date"])}</span><h1>{esc(e["title"])}</h1>{lead}</section>
 <div class="ecols"><article class="essay">{essay_body(e["paras"])}</article>{side}</div>"""
-    return page(f"{e['title']}｜{SITE}", body, 2, "文章")
+    return page(f"{e['title']}｜{SITE}", body, 2, "文章", plain(e["summary"]))
 
 
 def ecover(e, up):
