@@ -314,6 +314,13 @@ def essay_page(e, books):
     return page(f"{e['title']}｜{SITE}", body, 2, "文章")
 
 
+def ecover(e, up):
+    """文章配圖：assets/img/essays/<slug>.jpg 有放才顯示，沒有就只留漸層。"""
+    if (ROOT / f"assets/img/essays/{e['slug']}.jpg").exists():
+        return f'<img src="{up}assets/img/essays/{e["slug"]}.jpg" alt="">'
+    return ""
+
+
 def essay_card(e, up):
     ncards = sum(1 for p in e["paras"] if re.match(r">\s*K-?\d{3}", p))
     tags = f'<span class="tag">{len(e["books"])} 本書</span>' if e["books"] else ""
@@ -321,7 +328,7 @@ def essay_card(e, up):
         tags += f'<span class="tag">{ncards} 張想法卡 {LOCK}</span>'
     kind = f'・{esc(e["kind"])}' if e["kind"] else ""
     return (f'<a class="ecard" href="{up}essays/{e["slug"]}/" data-year="{esc(e["date"][:4])}">'
-            f'<div class="emark" aria-hidden="true"><span>{esc(e["mark"])}</span></div>'
+            f'<div class="emark" aria-hidden="true">{ecover(e, up)}</div>'
             f'<div class="ebody"><span class="meta">{esc(e["date"])}{kind}</span><b>{esc(e["title"])}</b>'
             f'<p>{esc(e["summary"])}</p><div class="tags">{tags}</div></div></a>')
 
@@ -409,7 +416,7 @@ document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.
     essay_col = col("文章", "essays/",
                     f'<a class="hmini" href="essays/{e0["slug"]}/"><span class="meta">{esc(e0["date"])}</span>'
                     f'<b>{esc(e0["title"])}</b><p>{esc(e0["summary"])}</p>'
-                    f'<span class="hmark" aria-hidden="true">{esc(e0["mark"])}</span></a>') if e0 else ""
+                    f'</a>') if e0 else ""
     video_col = col("影音", "reading/video/", video_card(vids[0], "", 0)) if vids else ""
     latest_e = f'<div class="hrow">{shelf_col}{essay_col}{video_col}</div>'
     write("", page(SITE, f"""<section class="intro"><div class="introtext">
