@@ -225,7 +225,6 @@ def shelf_page(b, counts):
         cards = "".join(f'<div class="note"><b>{esc(segs[i])}</b>{md(segs[i+1])}</div>' for i in range(1, len(segs), 2))
         parts.append(f'<section class="prose"><div class="h2row"><h2>這次讀到</h2><span class="muted small">口說內容由 AI 整理</span></div>'
                      f'<div class="notes two">{cards}</div></section>')
-    parts.append('<div class="later">之後讀完整本、寫成心得，這裡會出現「→ 完整心得」。</div>')
     body = f"""<section class="head narrow"><a class="back" href="{up}reading/shelf/"><span aria-hidden="true">←</span>回到一日一書櫃</a>
 <span class="meta">{b["id"]}</span><h1>{esc(b["title"])}</h1>
 <div class="bmeta"><span class="btag">一日一書櫃・30 分鐘選讀</span><span class="muted">{esc(meta)}</span></div></section>
