@@ -80,7 +80,7 @@ def page(title, body, depth, active="", desc=""):
 <link rel="stylesheet" href="{up}assets/style.css?v={CSSV}"></head><body><div class="wrap">
 <header class="top"><a class="logo" href="{up}">{SITE}</a><nav aria-label="網站">{nav}{cards}</nav></header>
 {body}
-<footer class="foot"><span>{SITE}</span><span>更多區塊・準備中</span></footer>
+<footer class="foot"><span>{SITE}</span><span>閱讀和累積的過程</span></footer>
 </div></body></html>"""
 
 
@@ -442,7 +442,7 @@ document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.
     write("essays", page(f"文章｜{SITE}", f"""<section class="ehead"><div class="ebar short" aria-hidden="true"></div>
 <h1 class="big">文章</h1><p class="lead">不一定是一本書，不同的書跟經驗放在一起的心得。</p></section>
 <div class="filters" role="group" aria-label="年份">{ebtn}</div>
-<div class="elist" id="elist">{elist}<div class="enext">下一篇・寫作中</div></div>
+<div class="elist" id="elist">{elist}</div>
 <script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
 document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('#elist .ecard').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.year!==b.dataset.f);}});</script>""", 1, "文章"))
