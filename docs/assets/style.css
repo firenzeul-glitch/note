@@ -159,3 +159,18 @@ span.spine{opacity:.55}
 .rtitle p{margin:0;font-size:15px;line-height:1.8;color:var(--sub)}
 @media(min-width:601px){.rtitle{max-width:none}.rtitle p{white-space:nowrap}}
 @media(max-width:600px){.rtitle p{min-height:3.6em}}
+/* home: 一日一書櫃・文章・影音 一排 */
+.hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.hrow{grid-template-columns:1fr}}
+.hcol{display:flex;flex-direction:column;gap:12px}
+.hbody{flex:1;display:flex}
+.hbody>*{flex:1}
+.hshelf{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:22px 20px 16px;border-radius:24px;background:#EEE9E2;border:1px solid var(--line)}
+.hshelf .spines{flex-wrap:nowrap}
+.hmini{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding:22px 22px 24px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.hmini b{font-family:var(--serif);font-size:19px;line-height:1.5}
+.hmini p{margin:0;font-size:14px;line-height:1.8;color:var(--sub)}
+.hmini::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#F5A04A,#D8C9EE,#CFE2F6)}
+.hmark{margin-top:auto;font-family:var(--serif);font-size:13px;color:var(--sub)}
+.hcol .card{width:auto}
+.hshelf .spines{justify-content:center}
