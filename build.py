@@ -396,8 +396,21 @@ document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.
     for e in essays:
         write(f"essays/{e['slug']}", essay_page(e, books))
     latest = "".join(card(b, "", i) for i, b in enumerate(order[:3]))
-    latest_e = (f'<section class="block"><div class="h2row"><h2>最新文章</h2><a class="muted small" href="essays/">全部 →</a></div>'
-                f'{essay_card(essays[0], "")}</section>') if essays else ""
+    def col(title, href, inner):
+        return (f'<section class="hcol"><div class="h2row"><h2>{title}</h2><a class="muted small" href="{href}">全部 →</a></div>'
+                f'<div class="hbody">{inner}</div></section>')
+    recent = sorted(shelf_rows, key=lambda r: r[0], reverse=True)[:6]
+    sp = "".join(spine(r, int(r[0][1:]), r[0] in shelf, "") for r in reversed(recent))
+    shelf_col = col("一日一書櫃", "reading/shelf/",
+                    f'<div class="hshelf"><div class="spines">{sp}</div><div class="plank" aria-hidden="true"></div>'
+                    f'<span class="mlabel">最近 {len(recent)} 本・{recent[-1][3]}～{recent[0][3]}</span></div>')
+    e0 = essays[0] if essays else None
+    essay_col = col("文章", "essays/",
+                    f'<a class="hmini" href="essays/{e0["slug"]}/"><span class="meta">{esc(e0["date"])}</span>'
+                    f'<b>{esc(e0["title"])}</b><p>{esc(e0["summary"])}</p>'
+                    f'<span class="hmark" aria-hidden="true">{esc(e0["mark"])}</span></a>') if e0 else ""
+    video_col = col("影音", "reading/video/", video_card(vids[0], "", 0)) if vids else ""
+    latest_e = f'<div class="hrow">{shelf_col}{essay_col}{video_col}</div>'
     write("", page(SITE, f"""<section class="intro"><div class="introtext">
 <span class="kicker">READ · THINK · WRITE</span><h1>{TAGLINE}</h1><p class="muted">{INTRO}</p>
 <div class="btns"><a class="btn pearl" href="reading/">看閱讀心得</a><a class="btn" href="essays/">看文章</a></div></div>{hero}</section>
