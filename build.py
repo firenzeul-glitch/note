@@ -97,7 +97,9 @@ def card(b, up, i, show_one=True):
              else f'<span class="muted">{esc(b["info"].get("作者", ""))}</span>')
     return (f'<a class="card" href="{up}reading/{b["id"]}/" data-type="{esc(b["info"].get("類型", ""))}">'
             f'<div class="cv" style="background:linear-gradient(135deg,{GRADS[i % 4]})">{cover(b, up)}</div>'
-            f'<div class="cb"><span class="meta">{meta}</span><b>{esc(b["title"])}</b>{extra}</div></a>')
+            f'<div class="cb"><span class="meta"><span class="mid">{b["id"]}</span>'
+            f'<span class="mrest">{"・".join(esc(x) for x in (b["info"].get("類型", ""), b["info"].get("閱讀日期", "")) if x)}</span></span>'
+            f'<b>{esc(b["title"])}</b>{extra}</div></a>')
 
 
 def notes_html(raw):
@@ -370,8 +372,14 @@ def build():
 <div class="cols"><aside class="side">
 <div class="stats"><div><b>{len(order)}</b><span>本書</span></div><div><b>{len(types)}</b><span>個分類</span></div></div>
 <div class="filters" role="group" aria-label="分類">{btns}</div></aside>
-<div class="grid" id="grid">{grid}</div></div>
-<script>document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
+<div class="lst"><div class="viewbar" role="group" aria-label="顯示方式">
+<button type="button" class="vbtn" data-v="grid" aria-pressed="true" aria-label="書封顯示" title="書封顯示"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+<button type="button" class="vbtn" data-v="list" aria-pressed="false" aria-label="清單顯示" title="清單顯示"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button></div>
+<div class="grid" id="grid">{grid}</div></div></div>
+<script>document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{{
+document.querySelectorAll('.vbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));
+document.getElementById('grid').classList.toggle('listA',b.dataset.v==='list');}});
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
 document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.type!==b.dataset.f);}});</script>""", 1, "閱讀"))
 

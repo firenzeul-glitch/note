@@ -201,3 +201,28 @@ span.spine{opacity:.55}
 .idea{margin:0;padding:6px 0 6px 18px;border-left:4px solid transparent;border-image:linear-gradient(180deg,#F5A04A,#D8C9EE,#CFE2F6) 1;font-family:var(--serif);font-size:17px;font-weight:700;line-height:1.8}
 .idea2{margin:0;padding:14px 18px;border-radius:16px;background:#FBF1D9;font-family:var(--serif);font-size:16px;font-weight:700;line-height:1.8;display:flex;gap:12px;align-items:baseline}
 .idea2 span{flex:0 0 auto;font-family:'Noto Sans TC',sans-serif;font-size:12px;font-weight:500;color:#B0560C;letter-spacing:.1em}
+/* 閱讀列表：顯示方式切換 */
+.cols>.lst{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.viewbar{display:flex;justify-content:flex-end;gap:6px}
+.vbtn{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--sub);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.vbtn[aria-pressed=true]{border-color:var(--ink);background:var(--card);color:var(--ink)}
+.mrest:not(:empty)::before{content:"・"}
+/* 清單 甲：小書封＋書名 */
+.grid.listA{grid-template-columns:1fr;gap:8px}
+.grid.listA .card{flex-direction:row;align-items:center;border-radius:16px}
+.grid.listA .cv{flex:0 0 72px;height:92px}
+.grid.listA .cv img{height:68px!important;box-shadow:0 4px 10px rgba(63,53,46,.2)}
+.grid.listA .nocover{height:68px!important;width:48px!important;font-size:10px}
+.grid.listA .cb{padding:10px 16px 10px 4px;gap:2px}
+.grid.listA .cb b{font-size:15px}
+@media(max-width:600px){
+#grid.grid:not(.listA){grid-template-columns:1fr 1fr;gap:10px}
+#grid:not(.listA) .cv{height:156px}
+#grid:not(.listA) .cv img{height:124px!important}
+#grid:not(.listA) .nocover{height:124px!important;width:87px!important}
+#grid:not(.listA) .card{border-radius:16px}
+#grid:not(.listA) .cb{padding:10px 12px 14px;gap:4px}
+#grid:not(.listA) .cb b{font-size:15px;line-height:1.45}
+#grid:not(.listA) .meta{font-size:11px}
+#grid:not(.listA) .cb .muted{font-size:12px}
+}
