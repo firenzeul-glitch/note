@@ -287,18 +287,48 @@ def parse_essay(path):
     vtitle, extra = "", ""
     if m:
         vtitle = m.group(1).strip(); body, extra = body.split("## " + vtitle, 1)
+    body, _, sidetxt = body.partition("\n%%側欄\n")
     paras = [x.strip() for x in re.split(r"\n\s*\n", body.strip()) if x.strip()]
     lead = paras.pop(0) if paras and not paras[0].startswith((">", "==")) else ""
     return dict(slug=path.stem, title=title, date=meta.get("日期", ""), summary=meta.get("摘要", ""),
                 kind=meta.get("類別", ""), mark=meta.get("標記", ""),
                 books=[x.strip() for x in re.split(r"[、,]", meta.get("串起的書", "")) if x.strip()],
                 lead=lead, paras=paras, vtitle=vtitle,
+                side=[x.strip() for x in re.split(r"\n\s*\n", sidetxt.strip()) if x.strip()],
                 videos=re.findall(r"^-\s*(.+?)：(https?://\S+)", extra, flags=re.M))
 
 
-def essay_body(paras):
+def eblock(para, up):
+    """文章裡的區塊：:::時間線／:::對照／:::框／:::圖 說明（下列 路徑｜小字）。"""
+    head, *rows = para.splitlines()
+    kind, _, cap = head[3:].strip().partition(" ")
+    rows = [r.split("｜", 1) + [""] for r in rows if r.strip()]
+    capd = f'<figcaption>{esc(cap)}</figcaption>' if cap else ""
+    if kind == "時間線":
+        li = "".join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b, *_ in rows)
+        return f'<figure class="etl"><ol>{li}</ol>{capd}</figure>'
+    if kind == "對照":
+        li = "".join(f'<div><b>{esc(a)}</b><p>{esc(b)}</p></div>' for a, b, *_ in rows)
+        return f'<figure class="ecmp"><div>{li}</div>{capd}</figure>'
+    if kind == "框":
+        inner = "\n".join(r[0] if not r[1] else "｜".join(r[:2]) for r in rows)
+        parts = [x for x in re.split(r"\n(?=### )", inner)]
+        body = "".join(f'<h3 class="esub">{esc(x[4:].splitlines()[0])}</h3>' + markdown.markdown("\n".join(x.splitlines()[1:]), extensions=["nl2br"]) if x.startswith("### ") else markdown.markdown(x, extensions=["nl2br"]) for x in parts)
+        return f'<section class="ebox">{body}</section>'
+    imgs = "".join(f'<div><img src="{up}{esc(a)}" alt="{esc(b)}" loading="lazy"><span>{esc(b)}</span></div>' for a, b, *_ in rows)
+    return f'<figure class="efig n{len(rows)}"><div>{imgs}</div>{capd}</figure>'
+
+
+def essay_body(paras, up="../../"):
     out = []
     for para in paras:
+        mark = para.strip()
+        if mark.startswith(":::欄"):
+            out.append('<div class="ecol2"><div>' if mark == ":::欄" else '</div><div>' if mark == ":::欄下一欄" else '</div></div>'); continue
+        if para.startswith(":::"):
+            out.append(eblock(para, up)); continue
+        if para.startswith("### "):
+            out.append(f'<h3 class="esub">{esc(para[4:].strip())}</h3>'); continue
         k = re.match(r">\s*(K-?\d{3})\s+(.+)", para)
         if k:
             out.append(f'<p class="idea">{esc(k.group(2))}</p>')  # 想法：彩色細線＋粗體，不顯示編號
@@ -307,7 +337,7 @@ def essay_body(paras):
         elif para.startswith(">"):
             out.append(f'<p class="pull">{esc(re.sub(r"^>\s*", "", para, flags=re.M))}</p>')
         else:
-            out.append(md(para))
+            out.append(markdown.markdown(para, extensions=["sane_lists", "nl2br"]))
     return "".join(out)
 
 
@@ -319,8 +349,10 @@ def essay_page(e, books):
         chips.append(f'<a class="chip" href="{up}reading/{x}/">{x} {esc(b["title"])}</a>' if b
                      else f'<span class="chip">{esc(x)}</span>')
     vids = "".join(video(u, n) for n, u in e["videos"])
-    side = (f'<aside class="eside"><div class="sgroup"><b>這篇串起的書</b><div class="chips">{"".join(chips)}</div></div>'
-            + (f'<div class="sgroup"><b>{esc(e["vtitle"])}</b><div class="vgrid">{vids}</div></div>' if vids else "") + "</aside>")
+    side = ((f'<div class="sgroup"><b>這篇串起的書</b><div class="chips">{"".join(chips)}</div></div>' if chips else "")
+            + (f'<div class="sgroup"><b>{esc(e["vtitle"])}</b><div class="vgrid">{vids}</div></div>' if vids else "")
+            + essay_body(e["side"]))
+    side = f'<aside class="eside">{side}</aside>' if side else ""
     lead = f'<p class="lead">{esc(e["lead"])}</p>' if e["lead"] else ""
     body = f"""<section class="ehead"><div class="ebar" aria-hidden="true"></div><a class="back" href="{up}essays/"><span aria-hidden="true">←</span>回到文章</a>
 <span class="meta">ESSAY・{esc(e["date"])}</span><h1>{esc(e["title"])}</h1>{lead}</section>
