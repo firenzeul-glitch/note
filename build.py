@@ -375,13 +375,20 @@ def build():
 <div class="lst"><div class="viewbar" role="group" aria-label="顯示方式">
 <button type="button" class="vbtn" data-v="grid" aria-pressed="true" aria-label="書封顯示" title="書封顯示"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
 <button type="button" class="vbtn" data-v="list" aria-pressed="false" aria-label="清單顯示" title="清單顯示"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button></div>
-<div class="grid" id="grid">{grid}</div></div></div>
-<script>document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{{
-document.querySelectorAll('.vbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));
-document.getElementById('grid').classList.toggle('listA',b.dataset.v==='list');}});
-document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{
-document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-document.querySelectorAll('#grid .card').forEach(c=>c.hidden=!!b.dataset.f&&c.dataset.type!==b.dataset.f);}});</script>""", 1, "閱讀"))
+<div class="grid" id="grid">{grid}</div><nav class="pager" id="pager" aria-label="分頁"></nav></div></div>
+<script>(()=>{{const N=20,grid=document.getElementById('grid'),pager=document.getElementById('pager'),cards=[...grid.querySelectorAll('.card')];
+let f='',p=+(new URLSearchParams(location.search).get('page'))||1;
+function render(scroll){{const m=cards.filter(c=>!f||c.dataset.type===f),n=Math.max(1,Math.ceil(m.length/N));if(p>n)p=n;
+cards.forEach(c=>c.hidden=true);m.slice((p-1)*N,p*N).forEach(c=>c.hidden=false);
+if(n<2){{pager.innerHTML='';pager.hidden=true;}}else{{pager.hidden=false;let h=`<button type="button" class="pg" data-p="${{p-1}}" ${{p<2?'disabled':''}}>‹ 上一頁</button>`;
+for(let i=1;i<=n;i++)h+=`<button type="button" class="pg num" data-p="${{i}}" ${{i===p?'aria-current="page"':''}}>${{i}}</button>`;
+h+=`<button type="button" class="pg" data-p="${{p+1}}" ${{p>=n?'disabled':''}}>下一頁 ›</button>`;pager.innerHTML=h;}}
+if(scroll)document.querySelector('.lst').scrollIntoView({{behavior:'smooth',block:'start'}});}}
+pager.onclick=e=>{{const b=e.target.closest('.pg');if(!b||b.disabled)return;p=+b.dataset.p;const u=new URL(location);p>1?u.searchParams.set('page',p):u.searchParams.delete('page');history.pushState({{p}},'',u);render(true);}};
+addEventListener('popstate',()=>{{p=+(new URLSearchParams(location.search).get('page'))||1;render(false);}});
+document.querySelectorAll('.vbtn').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.vbtn').forEach(x=>x.setAttribute('aria-pressed',x===b));grid.classList.toggle('listA',b.dataset.v==='list');}});
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));f=b.dataset.f;p=1;const u=new URL(location);u.searchParams.delete('page');history.replaceState(null,'',u);render(false);}});
+render(false);}})();</script>""", 1, "閱讀"))
 
     for b in shelf.values():
         write(f"reading/shelf/{b['id']}", shelf_page(b, counts))

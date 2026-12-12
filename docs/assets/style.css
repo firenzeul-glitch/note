@@ -226,3 +226,10 @@ span.spine{opacity:.55}
 #grid:not(.listA) .meta{font-size:11px}
 #grid:not(.listA) .cb .muted{font-size:12px}
 }
+/* 閱讀列表：分頁 */
+.pager{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding-top:12px}
+.pager[hidden]{display:none}
+.pg{min-height:40px;min-width:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.pg.num{padding:0}
+.pg[aria-current=page]{border-color:var(--ink);background:var(--card);font-weight:700}
+.pg:disabled{opacity:.35;cursor:default}
