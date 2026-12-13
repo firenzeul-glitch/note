@@ -469,11 +469,11 @@ document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.
     shelf_col = col("一日一書櫃", "reading/shelf/",
                     f'<div class="hshelf"><div class="spines">{sp}</div><div class="plank" aria-hidden="true"></div>'
                     f'<span class="mlabel">最近 {len(recent)} 本・{recent[-1][3]}～{recent[0][3]}</span></div>')
-    e0 = essays[0] if essays else None
+    def emini(e):
+        return (f'<a class="hli" href="essays/{e["slug"]}/"><span class="meta">{esc(e["date"])}</span>'
+                f'<b>{esc(e["title"])}</b><p>{esc(e["summary"])}</p></a>')
     essay_col = col("文章", "essays/",
-                    f'<a class="hmini" href="essays/{e0["slug"]}/"><span class="meta">{esc(e0["date"])}</span>'
-                    f'<b>{esc(e0["title"])}</b><p>{esc(e0["summary"])}</p>'
-                    f'</a>') if e0 else ""
+                    '<div class="hlist">' + "".join(emini(e) for e in essays[:2]) + '</div>') if essays else ""
     video_col = col("影音", "reading/video/", video_card(vids[0], "", 0)) if vids else ""
     latest_e = f'<div class="hrow">{shelf_col}{essay_col}{video_col}</div>'
     write("", page(SITE, f"""<section class="intro"><div class="introtext">
