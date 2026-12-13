@@ -145,6 +145,26 @@ def rel_html(rel):
             + (f'<div class="vgrid">{"".join(vids)}</div>' if vids else ""))
 
 
+def prose_md(raw):
+    """心得內文：一般段落照 md；「:::改變框」那段改成 ChangedBox 漸層框（換行保留）。"""
+    out, buf = [], []
+    for para in re.split(r"\n\s*\n", raw.strip()):
+        if para.startswith(":::改變框"):
+            if buf: out.append(md("\n\n".join(buf))); buf = []
+            out.append(f'<section class="echg">{markdown.markdown(para.split(chr(10), 1)[1], extensions=["sane_lists", "nl2br"])}</section>')
+        else:
+            buf.append(para)
+    if buf: out.append(md("\n\n".join(buf)))
+    return re.sub(r"<p>(<img [^>]+>)</p>", r'<figure class="pimg">\1<figcaption>點圖放大</figcaption></figure>', "".join(out))
+
+
+ZOOM = """<dialog class="zoom" id="zoom" aria-label="放大圖片"><button type="button" class="zclose" aria-label="關閉">×</button><div class="zwrap"><img alt=""></div></dialog>
+<script>(()=>{const d=document.getElementById('zoom'),im=d.querySelector('img');
+document.querySelectorAll('.art .prose img').forEach(i=>{i.tabIndex=0;i.setAttribute('role','button');i.title='點一下放大';
+const o=()=>{im.src=i.src;im.alt=i.alt;d.showModal()};i.onclick=o;i.onkeydown=e=>{if(e.key==='Enter')o()}});
+d.querySelector('.zclose').onclick=()=>d.close();d.onclick=e=>{if(e.target===d)d.close()}})()</script>"""
+
+
 def book_page(b, books):
     up, s, info = "../../", b["secs"], b["info"]
     rows = "".join(f"<dt>{k if k != '閱讀日期' else '閱讀'}</dt><dd>{esc(info[k])}</dd>"
@@ -156,7 +176,7 @@ def book_page(b, books):
     if s.get("適合誰"):
         art.append(f'<p class="who"><span>適合誰</span>{esc(s["適合誰"])}</p>')
     if s.get("心得"):
-        art.append(f'<section class="prose"><h2>心得</h2>{md(s["心得"])}</section>')
+        art.append(f'<section class="prose"><h2>心得</h2>{prose_md(s["心得"])}</section>')
     if s.get("這本書改變了我什麼"):
         art.append(f'<section class="changed"><h2>這本書改變了我什麼</h2>{md(s["這本書改變了我什麼"])}</section>')
     if s.get("重點筆記"):
@@ -174,7 +194,7 @@ def book_page(b, books):
 {f'<p class="muted">{esc(b["sub"])}</p>' if b["sub"] else ""}</section>
 <div class="cols"><aside class="side"><div class="cvbig" style="background:linear-gradient(135deg,{GRADS[0]})">{cover(b, up, 184)}</div>
 <dl class="info">{rows}</dl>{rel_html(rel)}</aside>
-<article class="art">{"".join(art)}</article></div>"""
+<article class="art">{"".join(art)}</article></div>{ZOOM if "<img" in "".join(art) else ""}"""
     return page(f"{b['title']}｜{SITE}", body, 2, "閱讀", plain(b["one"] or b["secs"].get("心得", "")))
 
 
@@ -256,7 +276,7 @@ def video_page(c):
     vids = "".join(video(u, n) for n, u in c["vids"])
     art = []
     if s.get("心得"):
-        art.append(f'<section class="prose"><h2>心得</h2>{md(s["心得"])}</section>')
+        art.append(f'<section class="prose"><h2>心得</h2>{prose_md(s["心得"])}</section>')
     if s.get("影片重點整理"):
         label, body = notes_html(s["影片重點整理"])
         art.append('<div class="rule" aria-hidden="true"></div>')
@@ -265,7 +285,7 @@ def video_page(c):
     body = f"""<section class="head"><a class="back" href="{up}reading/video/"><span aria-hidden="true">←</span>回到影音心得</a>
 <span class="meta">{c["id"]} · 影音心得</span><h1>{esc(c["title"])}</h1></section>
 <div class="cols"><aside class="side"><dl class="info">{rows}</dl><div class="vgrid single">{vids}</div>{chips_plain(s.get("相關連結", ""))}</aside>
-<article class="art">{"".join(art)}</article></div>"""
+<article class="art">{"".join(art)}</article></div>{ZOOM if "<img" in "".join(art) else ""}"""
     return page(f"{c['title']}｜{SITE}", body, 3, "閱讀", plain(s.get("心得", "")))
 
 
