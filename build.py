@@ -278,6 +278,9 @@ def video_card(c, up, i):
             f'<div class="cb"><span class="meta">{esc(meta)}</span><b>{esc(c["title"])}</b></div></a>')
 
 
+ESSAYS = {}
+
+
 def parse_essay(path):
     text = path.read_text(encoding="utf-8")
     title = re.match(r"#\s*(.+)", text).group(1).strip()
@@ -289,7 +292,7 @@ def parse_essay(path):
         vtitle = m.group(1).strip(); body, extra = body.split("## " + vtitle, 1)
     body, _, sidetxt = body.partition("\n%%側欄\n")
     paras = [x.strip() for x in re.split(r"\n\s*\n", body.strip()) if x.strip()]
-    lead = paras.pop(0) if paras and not paras[0].startswith((">", "==")) else ""
+    lead = paras.pop(0) if paras and not paras[0].startswith((">", "==", ":::")) else ""
     return dict(slug=path.stem, title=title, date=meta.get("日期", ""), summary=meta.get("摘要", ""),
                 kind=meta.get("類別", ""), mark=meta.get("標記", ""),
                 books=[x.strip() for x in re.split(r"[、,]", meta.get("串起的書", "")) if x.strip()],
@@ -325,6 +328,12 @@ def essay_body(paras, up="../../"):
         mark = para.strip()
         if mark.startswith(":::欄"):
             out.append('<div class="ecol2"><div>' if mark == ":::欄" else '</div><div>' if mark == ":::欄下一欄" else '</div></div>'); continue
+        if para.startswith(":::文章 "):  # 側欄或內文放另一篇文章的圖卡
+            e2 = ESSAYS.get(para[6:].strip())
+            if e2: out.append(essay_card(e2, up))
+            continue
+        if para.startswith(":::改變框"):  # ChangedBox 底色（淡紫到淡藍）的框，裡面照一般內文排
+            out.append(f'<section class="echg">{markdown.markdown(para.split(chr(10), 1)[1], extensions=["sane_lists", "nl2br"])}</section>'); continue
         if para.startswith(":::"):
             out.append(eblock(para, up)); continue
         if para.startswith("### "):
@@ -337,6 +346,7 @@ def essay_body(paras, up="../../"):
         elif para.startswith(">"):
             out.append(f'<p class="pull">{esc(re.sub(r"^>\s*", "", para, flags=re.M))}</p>')
         else:
+            para = re.sub(r"~~(.+?)~~", r"<del>\1</del>", para)  # 刪除線
             out.append(markdown.markdown(para, extensions=["sane_lists", "nl2br"]))
     return "".join(out)
 
@@ -458,6 +468,7 @@ document.querySelectorAll('#shelves .shelfgrp').forEach(c=>c.hidden=!!b.dataset.
     hero = ('<img class="hero" src="assets/img/hero.jpg" alt="桌上的書、筆、花與咖啡的水彩插圖">' if hero_img
             else '<div class="hero heroph" aria-hidden="true"></div>')
     essays = sorted(map(parse_essay, (ROOT / "content/essays").glob("*.md")), key=lambda e: e["date"], reverse=True)
+    ESSAYS.update((e["slug"], e) for e in essays)
     for e in essays:
         write(f"essays/{e['slug']}", essay_page(e, books))
     latest = "".join(card(b, "", i) for i, b in enumerate(order[:3]))
